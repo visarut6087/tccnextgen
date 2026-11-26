@@ -1,0 +1,66 @@
+.venv/
+__pycache__/
+.env
+.lock
+dataset/chinese/*.srt
+dataset/thai_gold/*.srt
+dataset/aligned/
+dataset/splits/
+experiments/
+reports/*
+!reports/source_audit.md
+!reports/verification.md
+
+# Python virtual environments
+.nenv/
+venv/
+env/
+
+# Environment variables and credentials
+.env.*
+**/.env
+**/.env.*
+!.env.example
+!**/.env.example
+
+*.key
+*.pem
+api_key.txt
+api_ai_key.txt
+secrets.json
+credentials.json
+
+# Python cache
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# IDE and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local datasets
+dataset/chinese/
+dataset/thai_gold/
+
+# Generated experiments
+checkpoints/
+logs/
+reports/
+*.log
+
+# Model cache and weights
+models/
+.cache/
+huggingface_cache/
+*.safetensors
+*.pt
+*.pth
+*.ckpt
+
+# Future vector databases
+chroma_db/
+qdrant_storage/

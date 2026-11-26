@@ -1,0 +1,6 @@
+python-dotenv>=1,<2
+sacrebleu>=2.5,<3
+matplotlib>=3.9,<4
+# COMET 2.x uses NumPy 1.x. ContourPy 1.4 requires NumPy 2.x.
+contourpy<1.4
+unbabel-comet>=2.2,<3

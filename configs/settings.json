@@ -1,0 +1,12 @@
+{
+  "temperature": 0.1,
+  "seed": 42,
+  "max_tokens": 1024,
+  "structured": true,
+  "alignment_overlap": 0.75,
+  "adaptive_max_expansions": 3,
+  "adaptive_max_context_tokens": 1400,
+  "evaluation_context": 5,
+  "comet_model": "Unbabel/wmt22-comet-da",
+  "comet_batch_size": 2
+}

@@ -1,0 +1,2 @@
+# Compatibility entry point. COMET is included in the main requirements.
+-r requirements.txt
