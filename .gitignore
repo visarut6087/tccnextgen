@@ -1,4 +1,3 @@
-.venv/
 __pycache__/
 .env
 .lock
@@ -13,6 +12,7 @@ reports/*
 
 # Python virtual environments
 .nenv/
+.venv/
 venv/
 env/
 

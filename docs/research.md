@@ -4,7 +4,7 @@ Use PowerShell from the repository. The existing baseline commands continue to u
 
 ```powershell
 $p = './.nenv/Scripts/python.exe'
-& $p -m pip install -r requirements.txt -r requirements-research.txt 'setuptools<81'
+& $p -m pip install -r requirements.txt
 & $p -m pip check
 & $p -m unittest discover -s tests -v
 ```
@@ -60,9 +60,10 @@ The study reuses the original `core/` modules and configuration for B0–B6.
 
 ## Local Studio
 
+The main Python requirements include the Studio backend. Install the frontend packages from the npm lockfile with Node.js on PATH.
+
 ```powershell
-& $p -m pip install -r requirements-studio.txt
-npm.cmd --prefix studio/web install
+npm.cmd --prefix studio/web ci
 npm.cmd --prefix studio/web run build
 & $p -m uvicorn studio.app:app --host 127.0.0.1 --port 8787
 ```
