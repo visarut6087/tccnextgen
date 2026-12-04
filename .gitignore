@@ -45,11 +45,18 @@ Thumbs.db
 # Local datasets
 dataset/chinese/
 dataset/thai_gold/
+/input/*.srt
+/output/*.srt
 
 # Generated experiments
 checkpoints/
 logs/
-reports/
+research/
+studio/web/.next/
+studio/web/out/
+studio/web/node_modules/
+studio/web/.taste-skill/
+studio/web/next-env.d.ts
 *.log
 
 # Model cache and weights

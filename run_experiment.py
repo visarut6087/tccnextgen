@@ -13,6 +13,7 @@ from core.remote_client import RemoteClient, RemoteError, probe_api
 from core.report import generate_report, summarize
 from core.storage import read_json, workspace_lock, write_json
 from core.translator import run_translation
+from research_pipeline.cli import COMMANDS as RESEARCH_COMMANDS, add_commands, execute as execute_research
 
 PROJECT = Path(__file__).resolve().parent
 ENV_PATH = PROJECT / ".nenv" / ".env"
@@ -44,6 +45,7 @@ def parser():
     sample.add_argument("--pilot-size", type=positive_int)
     commands.add_parser("environment", parents=[shared])
     commands.add_parser("report", parents=[shared])
+    add_commands(commands, shared, positive_int)
     for name in ("test-api", "run", "evaluate", "analyze"):
         command = commands.add_parser(name, parents=[shared])
         command.add_argument("--request-budget", type=positive_int)
@@ -77,6 +79,8 @@ def execute(args, artifacts, dataset):
     reports = artifacts / "reports"
     root = artifacts / "experiments"
     cmd = args.command
+    if cmd in RESEARCH_COMMANDS:
+        return execute_research(args, PROJECT, artifacts, dataset)
     if cmd == "environment":
         write_json(reports / "environment_report.json", environment())
         print(reports / "environment_report.json")
