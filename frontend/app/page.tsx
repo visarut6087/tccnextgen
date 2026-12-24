@@ -91,6 +91,8 @@ export default function Page() {
   const [glossary, setGlossary] = useState<GlossaryRow[]>([]);
   const [gFilter, setGFilter] = useState("");
   const [gForm, setGForm] = useState({ zh: "", th: "", entity_type: "character", policy: "transliterate", notes: "", locked: true });
+  const [editingGId, setEditingGId] = useState<number | null>(null);
+  const [gEdit, setGEdit] = useState({ zh: "", th: "", entity_type: "character", policy: "transliterate", notes: "", locked: true });
 
   // SRT Editor state
   const [srtFolder, setSrtFolder] = useState<"input" | "output">("output");
@@ -257,6 +259,32 @@ export default function Page() {
     const data = await res.json();
     if (!res.ok) return notify(data.detail || "นำเข้า Excel ไม่สำเร็จ");
     notify(`นำเข้าสำเร็จ: เพิ่ม ${data.inserted}, อัปเดต ${data.updated} รายการ`);
+    loadGlossary();
+  };
+
+  const startEditGlossary = (g: GlossaryRow) => {
+    setEditingGId(g.id);
+    setGEdit({
+      zh: g.zh,
+      th: g.th,
+      entity_type: g.entity_type,
+      policy: g.policy,
+      notes: g.notes || "",
+      locked: Boolean(g.locked),
+    });
+  };
+
+  const saveEditGlossary = async (id: number) => {
+    if (!gEdit.zh.trim() || !gEdit.th.trim()) return notify("กรอกคำจีนและคำไทยให้ครบ");
+    const res = await fetch(`/api/glossary/${id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...gEdit, series: series.trim() || "default" }),
+    });
+    const data = await res.json();
+    if (!res.ok) return notify(data.detail || "แก้ไขไม่สำเร็จ");
+    setEditingGId(null);
+    notify("บันทึกการแก้ไข Glossary เรียบร้อย");
     loadGlossary();
   };
 
@@ -691,25 +719,100 @@ export default function Page() {
                   {filteredGlossary.length === 0 && (
                     <tr><td colSpan={6} className="empty">ยังไม่มีข้อมูล Glossary — นำเข้าจาก Excel หรือกรอกเพิ่มทางซ้าย</td></tr>
                   )}
-                  {filteredGlossary.map((g) => (
-                    <tr key={g.id}>
-                      <td style={{ fontWeight: 600 }}>{g.zh}</td>
-                      <td>
-                        <div>{g.th}</div>
-                        {g.notes && <div className="muted">{g.notes}</div>}
-                      </td>
-                      <td><span className="badge blue">{g.entity_type}</span></td>
-                      <td className="mono muted">{g.source}</td>
-                      <td>
-                        <button className={`btn btn-sm ${g.locked ? "btn-ok" : ""}`} onClick={() => toggleLock(g.id)}>
-                          {g.locked ? "🔒 ล็อก" : "🔓 ปลด"}
-                        </button>
-                      </td>
-                      <td>
-                        <button className="btn btn-sm btn-danger" onClick={() => deleteGlossary(g.id)}>ลบ</button>
-                      </td>
-                    </tr>
-                  ))}
+                  {filteredGlossary.map((g) => {
+                    const isEditing = editingGId === g.id;
+                    if (isEditing) {
+                      return (
+                        <tr key={g.id}>
+                          <td>
+                            <input
+                              type="text"
+                              value={gEdit.zh}
+                              onChange={(e) => setGEdit({ ...gEdit, zh: e.target.value })}
+                              style={{ minWidth: 90 }}
+                            />
+                          </td>
+                          <td>
+                            <input
+                              type="text"
+                              value={gEdit.th}
+                              onChange={(e) => setGEdit({ ...gEdit, th: e.target.value })}
+                              placeholder="คำไทย / ทับศัพท์"
+                              style={{ marginBottom: 4 }}
+                            />
+                            <input
+                              type="text"
+                              value={gEdit.notes}
+                              onChange={(e) => setGEdit({ ...gEdit, notes: e.target.value })}
+                              placeholder="หมายเหตุ / ความสัมพันธ์"
+                            />
+                          </td>
+                          <td>
+                            <select
+                              value={gEdit.entity_type}
+                              onChange={(e) => setGEdit({ ...gEdit, entity_type: e.target.value })}
+                              style={{ marginBottom: 4 }}
+                            >
+                              <option value="character">character</option>
+                              <option value="organization">organization</option>
+                              <option value="location">location</option>
+                              <option value="term">term</option>
+                            </select>
+                            <select
+                              value={gEdit.policy}
+                              onChange={(e) => setGEdit({ ...gEdit, policy: e.target.value })}
+                            >
+                              <option value="transliterate">transliterate</option>
+                              <option value="translate">translate</option>
+                              <option value="keep">keep</option>
+                            </select>
+                          </td>
+                          <td className="mono muted">{g.source}</td>
+                          <td>
+                            <label className="check" style={{ marginBottom: 0 }}>
+                              <input
+                                type="checkbox"
+                                checked={gEdit.locked}
+                                onChange={(e) => setGEdit({ ...gEdit, locked: e.target.checked })}
+                              />
+                              ล็อก
+                            </label>
+                          </td>
+                          <td>
+                            <div className="row-wrap" style={{ gap: 4 }}>
+                              <button className="btn btn-sm btn-primary" onClick={() => saveEditGlossary(g.id)}>บันทึก</button>
+                              <button className="btn btn-sm" onClick={() => setEditingGId(null)}>ยกเลิก</button>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    }
+                    return (
+                      <tr key={g.id}>
+                        <td style={{ fontWeight: 600 }}>{g.zh}</td>
+                        <td>
+                          <div>{g.th}</div>
+                          {g.notes && <div className="muted">{g.notes}</div>}
+                        </td>
+                        <td>
+                          <span className="badge blue">{g.entity_type}</span>
+                          <div className="muted mono" style={{ fontSize: 10.5 }}>{g.policy}</div>
+                        </td>
+                        <td className="mono muted">{g.source}</td>
+                        <td>
+                          <button className={`btn btn-sm ${g.locked ? "btn-ok" : ""}`} onClick={() => toggleLock(g.id)}>
+                            {g.locked ? "🔒 ล็อก" : "🔓 ปลด"}
+                          </button>
+                        </td>
+                        <td>
+                          <div className="row-wrap" style={{ gap: 4 }}>
+                            <button className="btn btn-sm" onClick={() => startEditGlossary(g)}>แก้ไข</button>
+                            <button className="btn btn-sm btn-danger" onClick={() => deleteGlossary(g.id)}>ลบ</button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>

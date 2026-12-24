@@ -275,6 +275,27 @@ def create_app() -> FastAPI:
         )
         return {"ok": True, "action": action}
 
+    @app.put("/api/glossary/{item_id}")
+    def update_glossary_item(item_id: int, item: GlossaryItem):
+        existing = db.one("SELECT id, series FROM glossary WHERE id=?", (item_id,))
+        if not existing:
+            raise HTTPException(404, "ไม่พบรายการ")
+        zh, th = item.zh.strip(), item.th.strip()
+        if not zh or not th:
+            raise HTTPException(422, "กรุณากรอกคำจีนและคำไทยให้ครบ")
+        dup = db.one(
+            "SELECT id FROM glossary WHERE series=? AND zh=? AND id!=?",
+            (existing["series"], zh, item_id),
+        )
+        if dup:
+            raise HTTPException(409, f"มีคำจีน '{zh}' อยู่ในรายการแล้ว")
+        db.execute(
+            """UPDATE glossary SET zh=?, th=?, entity_type=?, policy=?, notes=?, locked=?,
+               source='manual', updated_at=datetime('now','localtime') WHERE id=?""",
+            (zh, th, item.entity_type, item.policy, item.notes.strip(), int(item.locked), item_id),
+        )
+        return {"ok": True, "id": item_id}
+
     @app.delete("/api/glossary/{item_id}")
     def delete_glossary_item(item_id: int):
         deleted = db.execute("DELETE FROM glossary WHERE id=?", (item_id,))
