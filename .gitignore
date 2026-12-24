@@ -1,28 +1,10 @@
-__pycache__/
+# Environment variables and credentials (NEVER commit keys)
 .env
-.lock
-dataset/chinese/*.srt
-dataset/thai_gold/*.srt
-dataset/aligned/
-dataset/splits/
-experiments/
-reports/*
-!reports/source_audit.md
-!reports/verification.md
-
-# Python virtual environments
-.nenv/
-.venv/
-venv/
-env/
-
-# Environment variables and credentials
 .env.*
 **/.env
 **/.env.*
 !.env.example
 !**/.env.example
-
 *.key
 *.pem
 api_key.txt
@@ -30,36 +12,46 @@ api_ai_key.txt
 secrets.json
 credentials.json
 
-# Python cache
+# Python virtual environments & cache
+.nenv/
+.venv/
+venv/
+env/
+__pycache__/
 *.py[cod]
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
 
-# IDE and OS
-.vscode/
-.idea/
-.DS_Store
-Thumbs.db
+# Frontend build & dependencies
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/.taste-skill/
+frontend/next-env.d.ts
+frontend/tsconfig.tsbuildinfo
+node_modules/
 
-# Local datasets
-dataset/chinese/
-dataset/thai_gold/
-/input/*.srt
-/output/*.srt
-
-# Generated experiments
-checkpoints/
-logs/
-research/
-studio/web/.next/
-studio/web/out/
-studio/web/node_modules/
-studio/web/.taste-skill/
-studio/web/next-env.d.ts
+# Local SQLite database & temp files
+backend/data/*.sqlite
+backend/data/*.sqlite-wal
+backend/data/*.sqlite-shm
+backend/data/*.db
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.tmp
 *.log
+.lock
 
-# Model cache and weights
+# Local subtitle inputs / outputs (keep folders via .gitkeep)
+input/*.srt
+output/*.srt
+
+# Heavy local reports & archives (~700 MB)
+reports/
+
+# Model cache, weights & vector stores
 models/
 .cache/
 huggingface_cache/
@@ -67,7 +59,11 @@ huggingface_cache/
 *.pt
 *.pth
 *.ckpt
-
-# Future vector databases
 chroma_db/
 qdrant_storage/
+
+# IDE and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

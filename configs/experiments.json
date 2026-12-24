@@ -1,9 +1,0 @@
-{
-  "B0": {"previous": 0, "next": 0, "emotion": false, "adaptive": false},
-  "B1": {"previous": 3, "next": 0, "emotion": false, "adaptive": false},
-  "B2": {"previous": 0, "next": 3, "emotion": false, "adaptive": false},
-  "B3": {"previous": 3, "next": 3, "emotion": false, "adaptive": false},
-  "B4": {"previous": 5, "next": 5, "emotion": false, "adaptive": false},
-  "B5": {"previous": 3, "next": 3, "emotion": true, "adaptive": false},
-  "B6": {"previous": 1, "next": 1, "emotion": true, "adaptive": true}
-}
