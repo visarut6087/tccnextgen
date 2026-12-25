@@ -44,9 +44,9 @@ backend/data/*.db
 *.log
 .lock
 
-# Local subtitle inputs / outputs (keep folders via .gitkeep)
-input/*.srt
-output/*.srt
+# Subtitle inputs / outputs are tracked; ignore OS junk only
+input/.DS_Store
+output/.DS_Store
 
 # Heavy local reports & archives (~700 MB)
 reports/
